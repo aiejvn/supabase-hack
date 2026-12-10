@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent } from 'react';
-import { geoNaturalEarth1, geoPath, geoGraticule10 } from 'd3-geo';
+import { geoEquirectangular, geoPath, geoGraticule10 } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import type { Topology, GeometryCollection } from 'topojson-specification';
@@ -9,7 +9,7 @@ import { BRANCH_COLOR, BRANCH_LABEL, BRANCHES, TREND_ARROW, fmtNum, hash01, type
 import type { Layers } from './LeftRail';
 
 const W = 960;
-const H = 500;
+const H = 480;
 const PULSE_N = 20;
 
 interface Props {
@@ -32,10 +32,10 @@ interface Props {
 
 type Shape = Feature<Geometry, { name?: string }>;
 
-/** Heat ramp: dark slate -> pale steel. Deliberately not red/cyan/violet/amber, which carry other meanings. */
+/** Heat ramp over satellite imagery: warm gold glow, opacity rises with heat. Red stays reserved for victim signals. */
 function heatColor(t: number): string {
-  const a = [22, 31, 43];
-  const b = [150, 178, 204];
+  const a = [255, 214, 120];
+  const b = [255, 140, 0];
   const g = Math.pow(Math.max(0, Math.min(1, t)), 0.7);
   const c = a.map((v, i) => Math.round(v + (b[i] - v) * g));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -66,7 +66,8 @@ export default function WorldMap(p: Props) {
     };
   }, []);
 
-  const projection = useMemo(() => geoNaturalEarth1().fitExtent([[8, 8], [W - 8, H - 8]], { type: 'Sphere' }), []);
+  // Equirectangular so the NASA Blue Marble satellite mosaic (EPSG:4326) lines up exactly.
+  const projection = useMemo(() => geoEquirectangular().fitExtent([[0, 0], [W, H]], { type: 'Sphere' }), []);
   const path = useMemo(() => geoPath(projection), [projection]);
   const sphere = useMemo(() => path({ type: 'Sphere' }) ?? '', [path]);
   const graticule = useMemo(() => path(geoGraticule10()) ?? '', [path]);
@@ -156,6 +157,17 @@ export default function WorldMap(p: Props) {
     setHover({ x: ev.clientX - r.left, y: ev.clientY - r.top, iso2, name });
   };
 
+  // Camera: fly to the selected country, back out when cleared.
+  useEffect(() => {
+    if (!p.selectedCountry) return;
+    const c = BY_ISO[p.selectedCountry];
+    if (!c) return;
+    const xy = projection([c.lon, c.lat]);
+    if (!xy) return;
+    const k = 3;
+    setZoom(clampZoom({ k, x: W / 2 - xy[0] * k, y: H / 2 - xy[1] * k }));
+  }, [p.selectedCountry, projection]);
+
   const hc = hover ? byIso[hover.iso2] : null;
   const k = zoom.k;
 
@@ -178,19 +190,21 @@ export default function WorldMap(p: Props) {
             <path d={sphere} />
           </clipPath>
         </defs>
-        <g transform={`translate(${zoom.x},${zoom.y}) scale(${k})`}>
+        <g className="camera" style={{ transform: `translate(${zoom.x}px,${zoom.y}px) scale(${k})` }}>
           <path d={sphere} className="sphere" />
+          <image href="/earth.jpg" x={0} y={0} width={W} height={H} preserveAspectRatio="none" className="earth" />
           <path d={graticule} className="graticule" clipPath="url(#sphere-clip)" />
           <g className="countries">
             {shapePaths.map((s, i) => {
               const c = byNum[s.id];
               const fill = c && p.layers.heat && c.events > 0 ? heatColor(c.heat) : undefined;
+              const fillOpacity = fill ? 0.25 + 0.5 * c!.heat : undefined;
               return (
                 <path
                   key={s.id || `x${i}`}
                   d={s.d}
                   className={`land ${c ? 'tracked' : ''} ${c && p.selectedCountry === c.iso2 ? 'sel' : ''}`}
-                  style={fill ? { fill } : undefined}
+                  style={fill ? { fill, fillOpacity } : undefined}
                   onMouseMove={c ? (ev) => moveHover(ev, c.iso2, c.name) : undefined}
                   onMouseLeave={() => setHover(null)}
                   onClick={c ? () => !suppressClick.current && p.onOpenCountry(c.iso2) : undefined}
