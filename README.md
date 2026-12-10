@@ -1,8 +1,8 @@
-# ComSight
+# A secret network recruits kids online. We put it on a map.
 
-## Every hunt starts here.
+**ComSight** shows where the Com is active, worldwide, live. Built in one hackathon. Open to anyone.
 
-Global Com activity, collected in one place.
+Every hunt starts here.
 
 **[I'm a hunter → Open the map](https://comsight.vercel.app)** &nbsp;&nbsp;|&nbsp;&nbsp; **[I'm new → Start in 60 seconds](#new-here-start-in-60-seconds)**
 
@@ -16,7 +16,7 @@ ComSight pulls it into one hub, so the next hunt starts with the full picture.
 
 ## For hunters
 
-- **God's-eye world map.** Activity heat, live events, links between countries and victim signals, all on one globe.
+- **God's-eye world map.** Real satellite imagery with activity heat, live events, links between countries and victim signals. Click a country and the camera flies in.
 - **Crew watchlist.** Every tracked crew with trends and sparklines. Spot who is rising before anyone else does.
 - **Crew pages.** Tiers on the US Defense Science Board scale (I–VI), personas, infrastructure and one-click pivots.
 - **Name etymology.** See how a crew got its name across vendors: CrowdStrike animals (Spider = eCrime), Microsoft weather (Tempest), Mandiant UNC / FIN / APT. Unnamed clusters stay `COM-C###` until they are promoted.
