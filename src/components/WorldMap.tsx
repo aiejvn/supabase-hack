@@ -310,19 +310,6 @@ export default function WorldMap(p: Props) {
             Showing one crew: {p.crewFocus} ✕
           </button>
         )}
-        {p.data && p.replay.total > 0 && (
-          <span className="live-pill" title="The newest events are replayed onto the map one by one so you can see where activity lands.">
-            {p.replay.revealed < p.replay.total ? (
-              <>
-                <span className="live-dot" /> REPLAYING LATEST {p.replay.revealed}/{p.replay.total}
-              </>
-            ) : (
-              <>
-                <span className="live-dot steady" /> CAUGHT UP
-              </>
-            )}
-          </span>
-        )}
       </div>
 
       <div className="zoom-ctl">
