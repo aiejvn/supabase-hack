@@ -7,7 +7,7 @@ type Item = { url: string; title?: string; published_at?: string | null; body?: 
 type Source = { id: string; run: (cursor: string | null) => Promise<Item[]> };
 
 const UA = 'Mozilla/5.0 (compatible; ComSight-collector; +https://comsight.vercel.app)';
-const SOURCES_PER_RUN = 6;
+const SOURCES_PER_RUN = 10;
 const BACKFILL_PER_RUN = 30;
 const BODY_CAP = 50_000;
 
@@ -25,6 +25,16 @@ const RSS = {
   unit42: 'https://unit42.paloaltonetworks.com/feed/',
   microsoft: 'https://www.microsoft.com/en-us/security/blog/feed/',
   crowdstrike: 'https://www.crowdstrike.com/en-us/blog/feed',
+  bleepingcomputer: 'https://www.bleepingcomputer.com/feed/',
+  therecord: 'https://therecord.media/feed',
+  databreaches: 'https://databreaches.net/feed/',
+  cyberscoop: 'https://cyberscoop.com/feed/',
+  securityweek: 'https://www.securityweek.com/feed/',
+  darkreading: 'https://www.darkreading.com/rss.xml',
+  theregister: 'https://www.theregister.com/security/headlines.atom',
+  thehackernews: 'https://thehackernews.com/feeds/posts/default',
+  '404media': 'https://www.404media.co/rss/',
+  techcrunch: 'https://techcrunch.com/category/security/feed/',
 };
 
 const get = async (url: string, headers: Record<string, string> = {}) => {
@@ -92,6 +102,10 @@ async function gdelt(): Promise<Item[]> {
 const gnews = (term: string) => async () => (await rss(`https://news.google.com/rss/search?q=${encodeURIComponent(term)}&hl=en-US&gl=US&ceid=US:en`))
   .map((i) => ({ ...i, full_text: true, meta: { query: term, note: 'google news redirect; snippet only' } }));
 
+// Bing News RSS still answers datacenter IPs (Google News and GDELT throttle them). Links wrap the article URL in `url=`.
+const bing = (term: string) => async () => (await rss(`https://www.bing.com/news/search?q=${encodeURIComponent(term)}&format=rss`))
+  .map((i) => ({ ...i, url: new URL(i.url).searchParams.get('url') ?? i.url, meta: { query: term } }));
+
 async function courtlistener(): Promise<Item[]> {
   const token = Deno.env.get('COURTLISTENER_TOKEN')!;
   const q = encodeURIComponent(SEARCH_TERMS.join(' OR '));
@@ -116,6 +130,7 @@ function sources(): Source[] {
     { id: 'doj', run: doj },
     { id: 'gdelt', run: gdelt },
     ...SEARCH_TERMS.map((t) => ({ id: `gnews:${t}`, run: gnews(t) })),
+    ...SEARCH_TERMS.map((t) => ({ id: `bing:${t}`, run: bing(t) })),
   ];
   if (Deno.env.get('COURTLISTENER_TOKEN')) list.push({ id: 'courtlistener', run: courtlistener });
   for (const ch of (Deno.env.get('TELEGRAM_CHANNELS') ?? '').split(',').map((s) => s.trim()).filter(Boolean)) list.push({ id: `tg:${ch}`, run: () => telegram(ch) });
