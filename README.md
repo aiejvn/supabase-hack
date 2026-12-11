@@ -69,10 +69,10 @@ Prefer clicking? Use the **Connect agent** button in the app.
 
 ## Status & roadmap
 
-**Status:** the fictional sample data is gone. A collector now pulls public, open-source reporting into a private raw store every 15 minutes. The map and watchlist stay empty until raw items are turned into crew-attributed events (next step).
+**Status:** live. A collector pulls public, open-source reporting every 15 minutes, and items that name a tracked crew become events on the map. Tracked crews: Scattered Spider, ShinyHunters, Scattered LAPSUS$ Hunters, LAPSUS$, 764, CVLT and No Lives Matter. The Phase 1 sample data is hidden from the public API (archived in the `mock` schema).
 
 **Next:**
-- Turn raw collected items into crew-attributed events
+- Better attribution (more crews, review queue for unmatched items)
 - Trader-style dashboard panels
 - Broadening coverage beyond the Com
 
@@ -90,16 +90,18 @@ npm run build                  # production build
 ## Collection
 
 `supabase/functions/collect` is a Supabase Edge Function, run every 15 minutes by `pg_cron`. Every source is public:
-DOJ press releases, FBI, IC3, NCA, Europol, GDELT, Google News searches, KrebsOnSecurity, Unit 42, Microsoft Security and CrowdStrike blogs, plus CourtListener (if `COURTLISTENER_TOKEN` is set) and public Telegram channel previews (if `TELEGRAM_CHANNELS` is set).
+DOJ press releases, FBI, IC3, NCA, Europol, security news (BleepingComputer, The Record, DataBreaches.net, CyberScoop, SecurityWeek, Dark Reading, The Register, The Hacker News, 404 Media, TechCrunch), vendor blogs (KrebsOnSecurity, Unit 42, Microsoft, CrowdStrike), Bing News, Google News and GDELT searches, plus CourtListener (if `COURTLISTENER_TOKEN` is set) and public Telegram channel previews (if `TELEGRAM_CHANNELS` is set).
 
 Items land in `raw_items` with full text. That table has **no public read policy**: full text can contain real names, so only the service role can read it. Media is never downloaded.
+
+`promote_raw_items()` (SQL, every 15 minutes) turns items that name a tracked crew into public events: the crew is matched by name or vendor alias (`crew_patterns`), the country is the most-mentioned one in the text (or the source's home country), the type comes from keywords and the confidence from the source. Items that name no crew stay raw. No personas or infrastructure are derived from collected data.
 
 ```bash
 supabase db push                                   # raw_items, source_state, Vault cron secret + check function
 supabase functions deploy collect --no-verify-jwt  # auth is the x-cron-secret header, checked against Vault
 supabase secrets set TELEGRAM_CHANNELS=a,b         # optional; also COURTLISTENER_TOKEN
 # then run supabase/cron.sql in the SQL editor
-# one-time: supabase/remove_mock_data.sql clears the Phase 1 sample data; seed/ holds the real reference data
+# seed/ holds the real reference data (countries, reporting agencies, glossary)
 ```
 
 ## REST API
