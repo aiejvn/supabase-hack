@@ -25,7 +25,8 @@ export async function load() {
   const crewById = Object.fromEntries(crews.map((c) => [c.id, c]));
   const countryByIso = Object.fromEntries(countries.map((c) => [c.iso2, c]));
   for (const e of events) e.crew_name = crewById[e.crew_id]?.name ?? e.crew_id;
-  const asOf = events.length ? Date.parse(events[0].ts) : Date.now();
+  // Live data: windows are measured from now, not from the newest event.
+  const asOf = Date.now();
   cache = { crews, personas, infrastructure, events, victims, routing, glossary, countries, crewById, countryByIso, asOf };
   cachedAt = Date.now();
   return cache;
