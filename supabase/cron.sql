@@ -1,9 +1,5 @@
--- Schedules the collector every 15 minutes. Run once in the SQL editor after deploying the function.
--- 1. Set the same secret on the function:  supabase secrets set CRON_SECRET=<random string>
--- 2. Store it in Vault:                    select vault.create_secret('<random string>', 'collect_cron_secret');
-create extension if not exists pg_cron;
-create extension if not exists pg_net;
-
+-- Schedules the collector every 15 minutes. Run once after deploying the function and applying the migrations
+-- (20261211000100_collect_auth.sql creates the Vault secret this reads).
 select cron.schedule('collect-osint', '*/15 * * * *', $$
   select net.http_post(
     url := 'https://sintfptswkataerilngk.supabase.co/functions/v1/collect',

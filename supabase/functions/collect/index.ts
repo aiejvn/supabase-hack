@@ -125,10 +125,11 @@ function sources(): Source[] {
 const matched = (i: Item) => WATCH_RE.filter(([, re]) => re.test(`${i.title ?? ''}\n${i.body ?? ''}`)).map(([t]) => t);
 
 Deno.serve(async (req) => {
-  const secret = Deno.env.get('CRON_SECRET');
-  if (!secret || req.headers.get('x-cron-secret') !== secret) return new Response('unauthorized', { status: 401 });
   const deadline = Date.now() + 110_000;
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  // The cron secret lives only in Vault; Postgres compares it (supabase/migrations/*_collect_auth.sql).
+  const { data: authorized } = await db.rpc('collect_secret_ok', { s: req.headers.get('x-cron-secret') ?? '' });
+  if (authorized !== true) return new Response('unauthorized', { status: 401 });
   const report: Record<string, unknown> = {};
 
   const { data: state = [] } = await db.from('source_state').select('*');

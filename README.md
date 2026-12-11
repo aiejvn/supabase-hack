@@ -95,10 +95,10 @@ DOJ press releases, FBI, IC3, NCA, Europol, GDELT, Google News searches, KrebsOn
 Items land in `raw_items` with full text. That table has **no public read policy**: full text can contain real names, so only the service role can read it. Media is never downloaded.
 
 ```bash
-supabase db push                                   # creates raw_items + source_state
-supabase secrets set CRON_SECRET=<random>          # optional: COURTLISTENER_TOKEN, TELEGRAM_CHANNELS=a,b
-supabase functions deploy collect --no-verify-jwt  # auth is the x-cron-secret header
-# then in the SQL editor: store the same secret in Vault and run supabase/cron.sql
+supabase db push                                   # raw_items, source_state, Vault cron secret + check function
+supabase functions deploy collect --no-verify-jwt  # auth is the x-cron-secret header, checked against Vault
+supabase secrets set TELEGRAM_CHANNELS=a,b         # optional; also COURTLISTENER_TOKEN
+# then run supabase/cron.sql in the SQL editor
 # one-time: supabase/remove_mock_data.sql clears the Phase 1 sample data; seed/ holds the real reference data
 ```
 
