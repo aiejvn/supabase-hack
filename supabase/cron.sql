@@ -9,3 +9,6 @@ select cron.schedule('collect-osint', '*/15 * * * *', $$
     body := '{}'::jsonb,
     timeout_milliseconds := 150000);
 $$);
+
+-- Turns newly collected items into crew-attributed events, a few minutes after each collector run.
+select cron.schedule('promote-osint', '7-59/15 * * * *', 'select public.promote_raw_items()');
