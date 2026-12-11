@@ -122,7 +122,7 @@ export default function CrewPanel({ id, asOf, stats, onOpenCrew, onOpenCountry, 
         </button>
         {showNaming && (
           <div className="naming">
-            <div className="realworld-tag">REAL-WORLD EXPLAINER · not linked to the mock crews</div>
+            <div className="realworld-tag">REAL-WORLD EXPLAINER</div>
             <ul>
               <li>
                 <b>CrowdStrike</b> uses animals for origin/motive: <i>Spider</i> = eCrime (criminal), <i>Panda</i> = China, <i>Bear</i> = Russia,{' '}
@@ -172,7 +172,7 @@ export default function CrewPanel({ id, asOf, stats, onOpenCrew, onOpenCountry, 
 
       <h3 className="h3">
         <Term k="infrastructure" fallback="Channels, servers, domains, bots and wallets a crew uses.">Infrastructure</Term>{' '}
-        <span className="sub">{infrastructure.length} items · links are mock</span>
+        <span className="sub">{infrastructure.length} items</span>
       </h3>
       {!infrastructure.length && <div className="note">None recorded.</div>}
       <ul className="kv-list">

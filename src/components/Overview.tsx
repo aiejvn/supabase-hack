@@ -97,8 +97,8 @@ export default function Overview({ map, crews, win, onOpenCrew, onOpenCountry }:
       </ul>
 
       <p className="foot-note">
-        The Com is a loose network of small online crews that recruit young people into fraud, extortion and violence. This map shows a{' '}
-        <b>fictional</b> dataset to demonstrate how defenders can track it. Click any crew or country for detail.
+        The Com is a loose network of small online crews that recruit young people into fraud, extortion and violence. This map is built from{' '}
+        <b>public, open-source</b> reporting. Click any crew or country for detail.
       </p>
     </div>
   );

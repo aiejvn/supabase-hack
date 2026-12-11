@@ -69,10 +69,10 @@ Prefer clicking? Use the **Connect agent** button in the app.
 
 ## Status & roadmap
 
-**Status:** everything you see today is fictional sample data: 14 crews, about 3,000 events, 45 countries, 90 days. The product works end to end. Real collection is the next phase.
+**Status:** the fictional sample data is gone. A collector now pulls public, open-source reporting into a private raw store every 15 minutes. The map and watchlist stay empty until raw items are turned into crew-attributed events (next step).
 
 **Next:**
-- Real OSINT collection pipelines
+- Turn raw collected items into crew-attributed events
 - Trader-style dashboard panels
 - Broadening coverage beyond the Com
 
@@ -83,10 +83,24 @@ npm install
 npm run dev                    # Vite frontend, proxies /api to :3000
 npx vercel dev --listen 3000   # API (run in a second terminal)
 npm run build                  # production build
-npm run generate               # regenerate sample data (scripts/generate.js)
 ```
 
 **Stack:** React + TypeScript (Vite), Vercel serverless functions (JS), Supabase (Postgres, public read-only via RLS).
+
+## Collection
+
+`supabase/functions/collect` is a Supabase Edge Function, run every 15 minutes by `pg_cron`. Every source is public:
+DOJ press releases, FBI, IC3, NCA, Europol, GDELT, Google News searches, KrebsOnSecurity, Unit 42, Microsoft Security and CrowdStrike blogs, plus CourtListener (if `COURTLISTENER_TOKEN` is set) and public Telegram channel previews (if `TELEGRAM_CHANNELS` is set).
+
+Items land in `raw_items` with full text. That table has **no public read policy**: full text can contain real names, so only the service role can read it. Media is never downloaded.
+
+```bash
+supabase db push                                   # creates raw_items + source_state
+supabase secrets set CRON_SECRET=<random>          # optional: COURTLISTENER_TOKEN, TELEGRAM_CHANNELS=a,b
+supabase functions deploy collect --no-verify-jwt  # auth is the x-cron-secret header
+# then in the SQL editor: store the same secret in Vault and run supabase/cron.sql
+# one-time: supabase/remove_mock_data.sql clears the Phase 1 sample data; seed/ holds the real reference data
+```
 
 ## REST API
 

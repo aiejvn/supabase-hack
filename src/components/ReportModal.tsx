@@ -197,7 +197,7 @@ function Result({ event, finding, victim, platformCountry, onBack }: { event: Ev
     }
     lines.push(`Victim's country: ${victim}${platformCountry ? ` · Platform's country: ${platformCountry}` : ''}`);
     lines.push('Links / account names (add here):', '');
-    lines.push('Note: this information comes from the ComSight demo, which uses MOCK data.');
+    lines.push('Note: this information comes from ComSight, which aggregates public open-source reporting.');
     return lines.join('\n');
   }, [event, findingLabel, victim, platformCountry]);
   const [draft, setDraft] = useState(text);

@@ -209,7 +209,7 @@ export default function WorldMap(p: Props) {
                   onMouseLeave={() => setHover(null)}
                   onClick={c ? () => !suppressClick.current && p.onOpenCountry(c.iso2) : undefined}
                 >
-                  {!c && <title>{s.name}: no data in this mock set</title>}
+                  {!c && <title>{s.name}: no data yet</title>}
                 </path>
               );
             })}

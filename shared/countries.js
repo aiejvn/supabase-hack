@@ -1,4 +1,4 @@
-// Countries used by the mock data. iso2, world-atlas numeric id, name, centroid [lon, lat], weight, UTC offset (hours).
+// Countries shown on the map. iso2, world-atlas numeric id, name, centroid [lon, lat], weight, UTC offset (hours).
 export const COUNTRIES = [
   ['US', '840', 'United States', -98.6, 39.8, 30, -6],
   ['GB', '826', 'United Kingdom', -2, 54, 14, 0],

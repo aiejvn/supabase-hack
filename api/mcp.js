@@ -3,7 +3,7 @@ import * as data from './_lib/data.js';
 
 const str = { type: 'string' };
 const TOOLS = [
-  { name: 'list_crews', description: 'All Com crews (fictional mock data): name or COM-C### cluster ID, branch, DSB tier, status, activity in a time window, trend.', inputSchema: { type: 'object', properties: { window: { type: 'string', enum: ['24h', '7d', '30d', '90d'] } } },
+  { name: 'list_crews', description: 'All tracked Com crews: name or COM-C### cluster ID, branch, DSB tier, status, activity in a time window, trend.', inputSchema: { type: 'object', properties: { window: { type: 'string', enum: ['24h', '7d', '30d', '90d'] } } },
     run: async (a) => (await data.listCrews(a)).crews.map(({ spark, ...c }) => c) },
   { name: 'get_crew', description: 'Full crew profile: aliases, name etymology, tier, timeline, personas, infrastructure, related crews.', inputSchema: { type: 'object', properties: { id: str }, required: ['id'] }, run: (a) => data.getCrew(a.id) },
   { name: 'get_events', description: 'Events filtered by crew id, country (ISO2), type and time (ISO since/until). Newest first.', inputSchema: { type: 'object', properties: { crew: str, country: str, type: str, since: str, until: str, limit: { type: 'number' } } }, run: (a) => data.events(a) },
@@ -22,7 +22,7 @@ const err = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message
 async function dispatch(m) {
   const { id, method, params = {} } = m;
   if (method === 'initialize') return ok(id, { protocolVersion: params.protocolVersion || '2025-06-18', capabilities: { tools: {} },
-    serverInfo: { name: 'comsight', version: '1.0.0' }, instructions: 'Read-only access to ComSight. All data is fictional mock data. Never contact the actors; for imminent danger, call emergency services.' });
+    serverInfo: { name: 'comsight', version: '1.0.0' }, instructions: 'Read-only access to ComSight. Data is aggregated from public open-source reporting. Never contact the actors; for imminent danger, call emergency services.' });
   if (method?.startsWith('notifications/')) return null;
   if (method === 'ping') return ok(id, {});
   if (method === 'tools/list') return ok(id, { tools: TOOLS.map(({ run, ...t }) => t) });
